@@ -13,6 +13,13 @@
 
 #include "scenes/scenes.h"
 #include "views/wlan_view_events.h"
+#include "views/wlan_mesh_clients_view.h"
+#include "views/wlan_mesh_action_view.h"
+#include "views/wlan_mesh_device_view.h"
+#include "views/wlan_mesh_wifi_view.h"
+#include "views/wlan_mesh_handshake_view.h"
+#include "helpers/mesh_config.h"
+#include "helpers/mesh_service.h"
 #include "wlan_handshake_settings.h"
 #include "wlan_mitm_payloads.h"
 #include "wlan_evil_portal_templates.h"
@@ -54,6 +61,11 @@ typedef enum {
     WlanAppViewEvilPortalCaptured,
     WlanAppViewLiveCreds,
     WlanAppViewSdUpdate,
+    WlanAppViewMeshClients,
+    WlanAppViewMeshAction,
+    WlanAppViewMeshDevice,
+    WlanAppViewMeshWifi,
+    WlanAppViewMeshHandshake,
 } WlanAppView;
 
 typedef struct {
@@ -234,7 +246,38 @@ struct WlanApp {
     bool update_sd_flow;
     WlanSdUpdate* sd_update;
     View* view_sd_update;
+
+    /* Mesh-State. Der T-Embed ist immer Master. mesh_pending hält die Daten zum
+     * letzten Service-Event, das der Background-Service ans Custom-Event-Handling
+     * reicht (single-shot). */
+    MeshEventData mesh_pending;
+
+    /* Master: gewählter Client für die Action-Scene; mesh_keep_service hält den
+     * Mesh-Service beim Wechsel Clients→Action(s) am Leben. */
+    MeshPeer mesh_action_client;
+    bool mesh_keep_service;
+    MeshFeature mesh_action_features[MESH_FEATURES_MAX];
+    uint8_t mesh_action_feature_count;
+    uint32_t mesh_action_running_mask;
+    uint8_t mesh_action_channel;
+
+    WlanMeshClientsView* mesh_clients_view;
+    WlanMeshActionView* mesh_action_view;
+    WlanMeshDeviceView* mesh_device_view;
+    WlanMeshWifiView* mesh_wifi_view;
+    WlanMeshHandshakeView* mesh_handshake_view;
+
+    /* Result-Overlay ("Handshake received"): 3-s-Timer + Dedup gegen retransmits. */
+    FuriTimer* mesh_overlay_timer;
+    uint8_t mesh_last_result_mac[MESH_MAC_LEN];
+    uint8_t mesh_last_result_id;
+    bool mesh_last_result_valid;
 };
+
+/* Mesh-Callback (impl in wlan_app.c): packt das Event in app->mesh_pending und
+ * feuert ein Mesh-Custom-Event via view_dispatcher_send_custom_event. Aus dem
+ * Mesh-Service-Worker-Task sicher aufrufbar. */
+void wlan_mesh_event_cb(const MeshEventData* ev, void* ctx);
 
 /** Schlüssel der aktuellen Picker-Assoziation: Channel-Key im Channel-Mode,
  *  sonst SSID des Targets/Connected-AP (oder leerer String). */

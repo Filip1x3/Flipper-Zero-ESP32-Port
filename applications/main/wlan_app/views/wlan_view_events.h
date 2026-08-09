@@ -60,4 +60,33 @@ typedef enum {
     WlanAppCustomEventUpdateSdStart = 200,
     WlanAppCustomEventUpdateSdCancel = 201,
     WlanAppCustomEventUpdateSdFinished = 202,
+
+    /* Mesh (Master): scene-level events fired by the mesh views. */
+    WlanAppCustomEventMeshPair = 210,
+    WlanAppCustomEventMeshRemove = 211,
+    WlanAppCustomEventMeshOpenAction = 212,
+    WlanAppCustomEventMeshClientsBack = 213,
+
+    WlanAppCustomEventMeshActionDevice = 220,
+    WlanAppCustomEventMeshActionWifi = 221,
+    WlanAppCustomEventMeshActionBack = 222,
+
+    WlanAppCustomEventMeshDeviceIdentifyStart = 230,
+    WlanAppCustomEventMeshDeviceIdentifyStop = 231,
+    WlanAppCustomEventMeshDeviceDisconnect = 232,
+    WlanAppCustomEventMeshDeviceBack = 233,
+
+    WlanAppCustomEventMeshWifiCaptureHs = 240,
+    WlanAppCustomEventMeshWifiBack = 241,
+
+    WlanAppCustomEventMeshHandshakeToggle = 250,
+    WlanAppCustomEventMeshHandshakeBack = 251,
+
+    /* Mesh (master service): fired by wlan_mesh_event_cb. */
+    WlanAppCustomEventMeshDiscoverRsp = 260,
+    WlanAppCustomEventMeshPairRsp = 261,
+    WlanAppCustomEventMeshFeatureList = 262,
+    WlanAppCustomEventMeshFeatureStatus = 263,
+    WlanAppCustomEventMeshResult = 264,
+    WlanAppCustomEventMeshOverlayExpire = 265,
 } WlanAppCustomEvent;

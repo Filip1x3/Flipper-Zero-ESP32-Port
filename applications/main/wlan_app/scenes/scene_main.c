@@ -12,6 +12,7 @@ enum MainIndex {
     MainIndexChannelSsidSpam = 13,
     MainIndexChannelEvilPortal = 14,
     MainIndexUpdateSd = 15,
+    MainIndexMeshClients = 16,
 };
 
 static void wlan_app_scene_main_submenu_cb(void* context, uint32_t index) {
@@ -69,6 +70,9 @@ void wlan_app_scene_main_on_enter(void* context) {
         wlan_app_scene_main_submenu_cb, app);
     submenu_add_item(
         app->submenu, "Update SD", MainIndexUpdateSd,
+        wlan_app_scene_main_submenu_cb, app);
+    submenu_add_item(
+        app->submenu, "Mesh Clients", MainIndexMeshClients,
         wlan_app_scene_main_submenu_cb, app);
 
     view_dispatcher_switch_to_view(app->view_dispatcher, WlanAppViewSubmenu);
@@ -145,6 +149,10 @@ bool wlan_app_scene_main_on_event(void* context, SceneManagerEvent event) {
                 // Kein WLAN → gleicher Connect-Flow wie "Select Wifi".
                 scene_manager_next_scene(app->scene_manager, WlanAppSceneConnect);
             }
+            consumed = true;
+            break;
+        case MainIndexMeshClients:
+            scene_manager_next_scene(app->scene_manager, WlanAppSceneMeshClients);
             consumed = true;
             break;
         }

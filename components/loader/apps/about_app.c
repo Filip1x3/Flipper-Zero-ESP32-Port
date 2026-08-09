@@ -35,6 +35,15 @@ int32_t about_app(void* p) {
 
     widget_add_string_multiline_element(
         app->widget,
+        0,
+        0,
+        AlignLeft,
+        AlignTop,
+        FontSecondary,
+        "Modded By FilipTechLab");
+
+    widget_add_string_multiline_element(
+        app->widget,
         64,
         36,
         AlignCenter,

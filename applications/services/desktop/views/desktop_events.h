@@ -40,7 +40,11 @@ typedef enum {
     DesktopLockMenuEventQflipperToggle,
     DesktopLockMenuEventUsbStorage,
     DesktopLockMenuEventBluetoothToggle,
-    DesktopLockMenuEventMeshClients,
+    DesktopLockMenuEventLock,
+    DesktopLockMenuEventSettings,
+    DesktopLockMenuEventReboot,
+    DesktopLockMenuEventBrightness,
+    DesktopLockMenuEventVolume,
 
     DesktopMeshClientsEventPair,
     DesktopMeshClientsEventRemove,

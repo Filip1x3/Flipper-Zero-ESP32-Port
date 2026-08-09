@@ -10,6 +10,7 @@ extern const Icon I_Nfc_10px;
 extern const Icon I_back_10px;
 extern const Icon I_badusb_10px;
 extern const Icon I_dir_10px;
+extern const Icon I_usb_drive_16x20;
 extern const Icon I_file_10px;
 extern const Icon I_ibutt_10px;
 extern const Icon I_ir_10px;

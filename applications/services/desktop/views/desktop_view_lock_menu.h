@@ -1,6 +1,7 @@
 #pragma once
 
 #include <gui/view.h>
+#include <notification/notification_app.h>
 #include "desktop_events.h"
 
 #define HINT_TIMEOUT 2
@@ -13,10 +14,17 @@ struct DesktopLockMenuView {
     View* view;
     DesktopLockMenuViewCallback callback;
     void* context;
+    NotificationApp* notification;
+    bool save_notification;
 };
 
 typedef struct {
     uint8_t idx;
+    bool usb_available;
+    bool qflipper_on;
+    bool bt_on;
+    bool adjusting;
+    DesktopLockMenuView* lock_menu;
 } DesktopLockMenuViewModel;
 
 void desktop_lock_menu_set_callback(
@@ -29,8 +37,7 @@ void desktop_lock_menu_set_idx(DesktopLockMenuView* lock_menu, uint8_t idx);
 
 /** Rebuild the menu items from the current toggle states and reset the
  *  selection. `usb_available` gates the qFlipper / USB-Storage entries (USB-OTG
- *  is ESP32-S3/S2 only). "Mesh Clients" ist immer dabei (T-Embed ist immer
- *  Master). */
+ *  is ESP32-S3/S2 only). */
 void desktop_lock_menu_set_states(
     DesktopLockMenuView* lock_menu,
     bool usb_available,

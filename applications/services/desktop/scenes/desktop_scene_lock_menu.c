@@ -1,5 +1,6 @@
 #include <furi.h>
 #include <gui/scene_manager.h>
+#include <menu.h>
 
 #include <btshim.h>
 
@@ -49,11 +50,23 @@ static void desktop_scene_lock_menu_refresh(Desktop* desktop) {
         desktop_lock_menu_bt_enabled());
 }
 
+static void desktop_scene_lock_menu_save_settings(Desktop* desktop) {
+    if(desktop->lock_menu->save_notification) {
+        notification_message_save_settings(desktop->lock_menu->notification);
+        desktop->lock_menu->save_notification = false;
+    }
+}
+
 void desktop_scene_lock_menu_on_enter(void* context) {
     Desktop* desktop = (Desktop*)context;
 
     desktop_lock_menu_set_callback(desktop->lock_menu, desktop_scene_lock_menu_callback, desktop);
     desktop_scene_lock_menu_refresh(desktop);
+    desktop_lock_menu_set_idx(desktop->lock_menu, 3);
+
+    if(lock_screen_get_style() == LockScreenStyleMomentum) {
+        gui_set_hide_statusbar(desktop->gui, true);
+    }
 
     view_dispatcher_switch_to_view(desktop->view_dispatcher, DesktopViewIdLockMenu);
 }
@@ -88,11 +101,24 @@ bool desktop_scene_lock_menu_on_event(void* context, SceneManagerEvent event) {
             consumed = true;
             break;
 
-        case DesktopLockMenuEventMeshClients:
-            /* T-Embed ist immer Master; der Master-Mesh-Service läuft on-demand in
-             * der Mesh-Clients-Scene. */
-            scene_manager_next_scene(desktop->scene_manager, DesktopSceneMeshClients);
+        case DesktopLockMenuEventLock:
+            /* Zamek: zablokuj ekran. desktop_lock() przejdzie do sceny Locked
+             * (drzwi + 3× Back do odblokowania). */
+            scene_manager_set_scene_state(desktop->scene_manager, DesktopSceneLockMenu, 0);
+            desktop_lock(desktop);
             consumed = true;
+            break;
+
+        case DesktopLockMenuEventSettings:
+            desktop_scene_lock_menu_save_settings(desktop);
+            loader_show_settings(desktop->loader);
+            consumed = true;
+            break;
+
+        case DesktopLockMenuEventReboot:
+            desktop_scene_lock_menu_save_settings(desktop);
+            consumed = true;
+            furi_hal_power_reset();
             break;
 
         default:
@@ -104,5 +130,10 @@ bool desktop_scene_lock_menu_on_event(void* context, SceneManagerEvent event) {
 }
 
 void desktop_scene_lock_menu_on_exit(void* context) {
-    UNUSED(context);
+    Desktop* desktop = (Desktop*)context;
+    desktop_scene_lock_menu_save_settings(desktop);
+
+    if(lock_screen_get_style() == LockScreenStyleMomentum) {
+        gui_set_hide_statusbar(desktop->gui, false);
+    }
 }
